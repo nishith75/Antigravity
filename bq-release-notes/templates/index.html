@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BigQuery Release Notes Hub & Tweet Composer</title>
+    <meta name="description" content="Stay up to date with the latest Google Cloud BigQuery release notes and instantly share updates to Twitter/X.">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Stylesheet -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <!-- Background Elements -->
+    <div class="bg-gradient bg-grad-1"></div>
+    <div class="bg-gradient bg-grad-2"></div>
+    <div class="bg-gradient bg-grad-3"></div>
+
+    <div class="app-container">
+        <!-- Header Section -->
+        <header class="app-header">
+            <div class="logo-area">
+                <div class="logo-icon">
+                    <i class="fa-solid fa-database"></i>
+                </div>
+                <div>
+                    <h1>BigQuery Release Notes</h1>
+                    <p class="subtitle">Real-time updates, features, and fixes from Google Cloud</p>
+                </div>
+            </div>
+            
+            <div class="action-area">
+                <button id="refresh-btn" class="btn btn-primary" title="Refresh Release Notes">
+                    <i id="refresh-icon" class="fa-solid fa-arrows-rotate"></i>
+                    <span>Refresh</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Content Area -->
+        <main class="main-layout">
+            <!-- Filter Sidebar -->
+            <aside class="sidebar-panel">
+                <div class="card-panel">
+                    <h3><i class="fa-solid fa-sliders"></i> Filter Notes</h3>
+                    
+                    <div class="filter-group">
+                        <label for="search-input">Search Content</label>
+                        <div class="search-box">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                            <input type="text" id="search-input" placeholder="Type keyword...">
+                        </div>
+                    </div>
+
+                    <div class="filter-group">
+                        <label>Filter by Type</label>
+                        <div class="checkbox-filters">
+                            <label class="checkbox-container">
+                                <input type="checkbox" id="filter-feature" value="Feature" checked>
+                                <span class="checkmark chk-feature"></span>
+                                <span class="label-text">Features</span>
+                                <span class="badge badge-feature" id="count-feature">0</span>
+                            </label>
+                            <label class="checkbox-container">
+                                <input type="checkbox" id="filter-change" value="Change" checked>
+                                <span class="checkmark chk-change"></span>
+                                <span class="label-text">Changes</span>
+                                <span class="badge badge-change" id="count-change">0</span>
+                            </label>
+                            <label class="checkbox-container">
+                                <input type="checkbox" id="filter-issue" value="Issue" checked>
+                                <span class="checkmark chk-issue"></span>
+                                <span class="label-text">Issues / Fixes</span>
+                                <span class="badge badge-issue" id="count-issue">0</span>
+                            </label>
+                            <label class="checkbox-container">
+                                <input type="checkbox" id="filter-deprecation" value="Deprecation" checked>
+                                <span class="checkmark chk-deprecation"></span>
+                                <span class="label-text">Deprecations</span>
+                                <span class="badge badge-deprecation" id="count-deprecation">0</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="sidebar-stats">
+                        <div class="stat-row">
+                            <span>Total Updates:</span>
+                            <strong id="total-updates-count">0</strong>
+                        </div>
+                        <div class="stat-row">
+                            <span>Last Synced:</span>
+                            <span id="last-sync-time">Never</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- How to Use Card -->
+                <div class="card-panel info-panel">
+                    <h3><i class="fa-solid fa-circle-info"></i> How it works</h3>
+                    <p>1. Browse or filter the BigQuery updates.</p>
+                    <p>2. Hover over any update item to select or share.</p>
+                    <p>3. Click the <i class="fa-brands fa-x-twitter"></i> button to open the Tweet Composer and share to X.</p>
+                </div>
+            </aside>
+
+            <!-- Release Notes Feed Panel -->
+            <section class="feed-panel">
+                <!-- Status Message -->
+                <div id="status-container" class="status-container hidden">
+                    <div class="spinner"></div>
+                    <p id="status-text">Fetching latest release notes...</p>
+                </div>
+
+                <!-- Empty Feed State -->
+                <div id="empty-state" class="empty-state hidden">
+                    <i class="fa-solid fa-box-open"></i>
+                    <h2>No release notes found</h2>
+                    <p>Try adjusting your search filters or refreshing the feed.</p>
+                </div>
+
+                <!-- Feed Container -->
+                <div id="notes-timeline" class="notes-timeline">
+                    <!-- Cards will be dynamically injected here -->
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Tweet Composer Modal -->
+    <div id="tweet-modal" class="modal-overlay hidden">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h2><i class="fa-brands fa-x-twitter"></i> Tweet Composer</h2>
+                <button id="close-modal-btn" class="close-btn" title="Close Composer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="selected-update-preview">
+                    <div class="preview-header">
+                        <span id="modal-update-type" class="badge">Feature</span>
+                        <span id="modal-update-date" class="preview-date">June 15, 2026</span>
+                    </div>
+                    <div id="modal-update-text" class="preview-body">
+                        <!-- Preview of update details -->
+                    </div>
+                </div>
+
+                <div class="tweet-input-area">
+                    <label for="tweet-textarea">Edit Tweet Text</label>
+                    <textarea id="tweet-textarea" rows="5" maxlength="280" placeholder="What's happening?"></textarea>
+                    <div class="tweet-meta">
+                        <span class="char-count"><span id="char-counter">0</span> / 280</span>
+                        <span class="warning-msg hidden" id="char-warning">Too long for a standard tweet!</span>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button id="cancel-tweet-btn" class="btn btn-secondary">Cancel</button>
+                <button id="post-tweet-btn" class="btn btn-x-twitter">
+                    <i class="fa-brands fa-x-twitter"></i> Tweet on X
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast hidden">
+        <span id="toast-message">Action completed</span>
+    </div>
+
+    <!-- Javascript -->
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
